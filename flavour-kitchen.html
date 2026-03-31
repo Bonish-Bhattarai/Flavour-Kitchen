@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Flavour Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #faf8f0;
+    --cream2: #f5f2e8;
+    --orange: #e84c1e;
+    --orange-light: #ff6b3d;
+    --dark: #1a1a1a;
+    --text: #333;
+    --muted: #888;
+    --card-bg: #fff;
+    --border: #eee;
+    --tip-bg: #fff5f2;
+    --star: #f5a623;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--dark); }
+
+  /* NAV */
+  nav {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 48px; background:var(--cream); border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:100; backdrop-filter:blur(8px);
+  }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--dark); }
+  .logo-icon {
+    width:38px; height:38px; background:var(--orange); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .logo-icon svg { width:20px; height:20px; fill:white; }
+  .logo span { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; }
+  .nav-right { display:flex; align-items:center; gap:16px; }
+  .btn-login {
+    background:var(--orange); color:white; border:none; padding:10px 22px;
+    border-radius:999px; font-family:'DM Sans',sans-serif; font-size:14px;
+    font-weight:600; cursor:pointer; transition:background .2s;
+  }
+  .btn-login:hover { background:var(--orange-light); }
+
+  /* SEARCH BAR */
+  .search-bar-wrap {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 48px; background:var(--cream); gap:20px;
+    border-bottom:1px solid var(--border);
+  }
+  .search-box {
+    display:flex; align-items:center; gap:10px;
+    background:white; border:1.5px solid var(--border); border-radius:999px;
+    padding:10px 20px; width:420px;
+  }
+  .search-box input {
+    border:none; outline:none; font-family:'DM Sans',sans-serif;
+    font-size:14px; width:100%; background:transparent; color:var(--dark);
+  }
+  .search-box svg { color:var(--muted); flex-shrink:0; }
+  .filter-group { display:flex; gap:10px; }
+  .filter-btn {
+    display:flex; align-items:center; gap:6px;
+    border:1.5px solid var(--orange); color:var(--orange); background:white;
+    padding:9px 18px; border-radius:999px; font-size:13px; font-weight:500;
+    cursor:pointer; transition:all .2s; font-family:'DM Sans',sans-serif;
+  }
+  .filter-btn:hover { background:var(--orange); color:white; }
+
+  /* PAGES */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* ===== HOME PAGE ===== */
+  .hero {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:72px 48px 60px; gap:40px; max-width:1200px; margin:0 auto;
+  }
+  .hero-left { flex:1; max-width:520px; }
+  .hero-tag {
+    font-size:11px; font-weight:700; letter-spacing:3px; color:var(--orange);
+    text-transform:uppercase; margin-bottom:18px;
+  }
+  .hero h1 {
+    font-family:'Playfair Display',serif; font-size:58px; line-height:1.1;
+    font-weight:900; color:var(--dark); margin-bottom:20px;
+  }
+  .hero h1 span { color:var(--orange); }
+  .hero p { font-size:16px; color:#555; line-height:1.7; margin-bottom:32px; max-width:460px; }
+  .hero-btns { display:flex; gap:14px; margin-bottom:48px; }
+  .btn-primary {
+    background:var(--orange); color:white; border:none; padding:14px 28px;
+    border-radius:999px; font-size:15px; font-weight:600; cursor:pointer;
+    font-family:'DM Sans',sans-serif; transition:all .2s;
+  }
+  .btn-primary:hover { background:var(--orange-light); transform:translateY(-1px); }
+  .btn-secondary {
+    background:transparent; color:var(--dark); border:2px solid var(--dark);
+    padding:14px 28px; border-radius:999px; font-size:15px; font-weight:600;
+    cursor:pointer; font-family:'DM Sans',sans-serif; transition:all .2s;
+  }
+  .btn-secondary:hover { background:var(--dark); color:white; }
+  .hero-stats { display:flex; gap:40px; }
+  .stat-item .num {
+    font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:var(--dark);
+  }
+  .stat-item .num span { color:var(--orange); }
+  .stat-item .video-num { color:#2d7a4f; }
+  .stat-item .label { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  .hero-right { flex:1; max-width:500px; position:relative; }
+  .hero-img-wrap {
+    border-radius:24px; overflow:hidden; height:360px;
+    box-shadow:0 20px 60px rgba(0,0,0,.12);
+  }
+  .hero-img-wrap img { width:100%; height:100%; object-fit:cover; }
+  .hero-badge {
+    position:absolute; bottom:24px; left:24px;
+    background:white; border-radius:16px; padding:12px 18px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.1);
+  }
+  .badge-icon {
+    width:34px; height:34px; background:var(--orange); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .badge-icon svg { width:16px; height:16px; fill:white; }
+  .badge-text .btitle { font-size:13px; font-weight:700; color:var(--dark); }
+  .badge-text .bsub { font-size:11px; color:var(--muted); }
+
+  /* RECIPE GRID */
+  .section-title-wrap { text-align:center; padding:48px 48px 36px; }
+  .section-title-wrap h2 {
+    font-family:'Playfair Display',serif; font-size:44px; font-weight:700; color:var(--dark);
+  }
+  .section-title-wrap p { color:var(--muted); font-size:15px; margin-top:8px; }
+
+  .recipe-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+    padding:0 48px 72px; max-width:1200px; margin:0 auto;
+  }
+  .recipe-card {
+    background:white; border-radius:20px; overflow:hidden;
+    box-shadow:0 4px 20px rgba(0,0,0,.06); cursor:pointer;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .recipe-card:hover { transform:translateY(-6px); box-shadow:0 12px 40px rgba(0,0,0,.12); }
+  .card-img-wrap { position:relative; height:220px; overflow:hidden; }
+  .card-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform .3s; }
+  .recipe-card:hover .card-img-wrap img { transform:scale(1.05); }
+  .diff-badge {
+    position:absolute; top:14px; right:14px;
+    background:white; border-radius:999px; padding:5px 14px;
+    font-size:12px; font-weight:600; color:var(--orange);
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  .card-body { padding:20px; }
+  .cuisine-tag {
+    font-size:12px; font-weight:600; color:var(--orange);
+    text-transform:capitalize; margin-bottom:8px; display:inline-block;
+  }
+  .card-title { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; margin-bottom:8px; }
+  .card-desc { font-size:13px; color:#666; line-height:1.6; margin-bottom:14px;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card-meta { display:flex; align-items:center; justify-content:space-between; }
+  .meta-info { display:flex; gap:14px; }
+  .meta-item { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); }
+  .meta-item svg { width:13px; height:13px; }
+  .stars { display:flex; gap:2px; }
+  .star { color:var(--star); font-size:13px; }
+  .rating-count { font-size:11px; color:var(--muted); margin-left:4px; }
+
+  /* ===== RECIPE DETAIL PAGE ===== */
+  .back-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--orange); font-weight:600; font-size:14px;
+    cursor:pointer; padding:20px 48px 0; border:none; background:none;
+    font-family:'DM Sans',sans-serif;
+  }
+  .back-btn:hover { opacity:.7; }
+
+  .recipe-hero {
+    display:flex; gap:40px; padding:28px 48px 48px; max-width:1200px; margin:0 auto;
+  }
+  .recipe-hero-left { flex:1; }
+  .recipe-cuisine-tag {
+    font-size:12px; font-weight:700; color:var(--orange); text-transform:uppercase;
+    letter-spacing:1px; margin-bottom:12px;
+  }
+  .recipe-title {
+    font-family:'Playfair Display',serif; font-size:46px; font-weight:900;
+    color:var(--dark); line-height:1.1; margin-bottom:16px;
+  }
+  .recipe-desc { font-size:15px; color:#555; line-height:1.7; margin-bottom:24px; }
+  .recipe-meta-row { display:flex; gap:28px; margin-bottom:28px; flex-wrap:wrap; }
+  .recipe-meta-card {
+    background:white; border-radius:14px; padding:14px 20px;
+    display:flex; flex-direction:column; gap:4px; min-width:100px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+  }
+  .rmc-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+  .rmc-val { font-size:16px; font-weight:700; color:var(--dark); }
+  .recipe-rating-row { display:flex; align-items:center; gap:12px; }
+  .big-stars { display:flex; gap:3px; }
+  .big-stars .star { font-size:18px; }
+  .rating-text { font-size:14px; color:var(--muted); }
+  .recipe-hero-right { flex:0 0 420px; }
+  .recipe-img-wrap { border-radius:20px; overflow:hidden; height:300px; box-shadow:0 10px 40px rgba(0,0,0,.12); }
+  .recipe-img-wrap img { width:100%; height:100%; object-fit:cover; }
+
+  .recipe-video-section { padding:0 48px 48px; max-width:1200px; margin:0 auto; }
+  .recipe-video-section h2 { font-family:'Playfair Display',serif; font-size:28px; margin-bottom:20px; }
+  .video-placeholder {
+    background:#1a1a1a; border-radius:20px; height:260px;
+    display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px;
+    overflow:hidden; position:relative; cursor:pointer;
+  }
+  .video-placeholder img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.5; }
+  .play-btn {
+    width:64px; height:64px; background:var(--orange); border-radius:50%;
+    display:flex; align-items:center; justify-content:center; position:relative; z-index:1;
+    box-shadow:0 8px 24px rgba(232,76,30,.5);
+  }
+  .play-btn svg { width:24px; height:24px; fill:white; margin-left:4px; }
+  .video-label { color:white; font-size:15px; font-weight:600; position:relative; z-index:1; }
+
+  .recipe-content { padding:0 48px 80px; max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:48px; }
+  .ingredients-section h2, .instructions-section h2 {
+    font-family:'Playfair Display',serif; font-size:28px; margin-bottom:24px;
+  }
+  .ingredient-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .ingredient-item {
+    background:white; border-radius:12px; padding:14px 16px;
+    font-size:14px; display:flex; align-items:center; gap:10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.04);
+  }
+  .ing-dot { width:8px; height:8px; background:var(--orange); border-radius:50%; flex-shrink:0; }
+  .ing-name { font-weight:600; color:var(--dark); }
+  .ing-amt { color:var(--muted); font-size:13px; }
+
+  .step-item {
+    background:white; border-radius:16px; padding:20px 20px 20px 16px;
+    margin-bottom:14px; display:flex; gap:16px;
+    box-shadow:0 2px 10px rgba(0,0,0,.05);
+  }
+  .step-num {
+    width:34px; height:34px; background:var(--orange); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-weight:700; font-size:14px; flex-shrink:0;
+  }
+  .step-text { font-size:14px; line-height:1.7; color:var(--text); }
+  .step-tip {
+    background:var(--tip-bg); border-radius:8px; padding:10px 14px;
+    font-size:13px; color:var(--orange); margin-top:10px;
+  }
+  .step-tip strong { font-weight:700; }
+
+  /* REVIEW SECTION */
+  .review-section { padding:0 48px 80px; max-width:1200px; margin:0 auto; }
+  .review-section h2 { font-family:'Playfair Display',serif; font-size:28px; margin-bottom:28px; }
+  .review-form {
+    background:white; border-radius:20px; padding:28px;
+    margin-bottom:32px; box-shadow:0 4px 20px rgba(0,0,0,.06);
+  }
+  .review-form h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+  .star-select { display:flex; gap:8px; margin-bottom:16px; }
+  .star-select span {
+    font-size:28px; cursor:pointer; color:#ddd; transition:color .1s;
+  }
+  .star-select span.active, .star-select span:hover { color:var(--star); }
+  .review-form textarea {
+    width:100%; border:1.5px solid var(--border); border-radius:12px;
+    padding:14px; font-family:'DM Sans',sans-serif; font-size:14px;
+    resize:vertical; min-height:100px; outline:none; color:var(--dark);
+  }
+  .review-form textarea:focus { border-color:var(--orange); }
+  .review-form input {
+    width:100%; border:1.5px solid var(--border); border-radius:12px;
+    padding:12px 14px; font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; color:var(--dark); margin-bottom:12px;
+  }
+  .review-form input:focus { border-color:var(--orange); }
+  .review-card {
+    background:white; border-radius:16px; padding:22px;
+    margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,.05);
+  }
+  .review-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .reviewer-name { font-weight:700; font-size:15px; }
+  .review-date { font-size:12px; color:var(--muted); }
+  .review-stars { display:flex; gap:2px; margin-bottom:10px; }
+  .review-stars .star { font-size:14px; }
+  .review-text { font-size:14px; color:#555; line-height:1.6; }
+
+  /* LOGIN MODAL */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.5);
+    z-index:200; align-items:center; justify-content:center;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:white; border-radius:24px; padding:40px; width:420px;
+    max-width:95vw; position:relative;
+  }
+  .modal-close {
+    position:absolute; top:18px; right:18px; background:none; border:none;
+    font-size:22px; cursor:pointer; color:var(--muted);
+  }
+  .modal h2 { font-family:'Playfair Display',serif; font-size:28px; margin-bottom:8px; }
+  .modal p { color:var(--muted); font-size:14px; margin-bottom:24px; }
+  .modal input {
+    width:100%; border:1.5px solid var(--border); border-radius:12px;
+    padding:13px 16px; font-family:'DM Sans',sans-serif; font-size:14px;
+    outline:none; color:var(--dark); margin-bottom:12px;
+  }
+  .modal input:focus { border-color:var(--orange); }
+  .modal .btn-primary { width:100%; padding:14px; font-size:15px; }
+  .modal-switch { text-align:center; margin-top:16px; font-size:13px; color:var(--muted); }
+  .modal-switch a { color:var(--orange); cursor:pointer; font-weight:600; text-decoration:none; }
+
+  @media(max-width:900px) {
+    .hero { flex-direction:column; padding:40px 24px; }
+    .hero h1 { font-size:38px; }
+    .recipe-grid { grid-template-columns:1fr; padding:0 24px 40px; }
+    nav, .search-bar-wrap { padding:14px 24px; }
+    .recipe-hero { flex-direction:column; padding:20px 24px; }
+    .recipe-hero-right { flex:none; }
+    .recipe-content { grid-template-columns:1fr; padding:0 24px 40px; }
+    .review-section { padding:0 24px 40px; }
+    .ingredient-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#" onclick="showPage('home')">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 3C9.5 3 7 5 7 8c0 2.5 1.5 4.5 3.5 5.5V21h3v-7.5C15.5 12.5 17 10.5 17 8c0-3-2.5-5-5-5z"/></svg>
+    </div>
+    <span>Flavour Kitchen</span>
+  </a>
+  <div class="nav-right">
+    <button class="btn-login" onclick="openModal()">Login / Sign Up</button>
+  </div>
+</nav>
+
+<!-- SEARCH BAR (home only) -->
+<div class="search-bar-wrap" id="searchBar">
+  <div class="search-box">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" placeholder="Search recipes..." id="searchInput" oninput="filterRecipes()"/>
+  </div>
+  <div class="filter-group">
+    <select class="filter-btn" id="cuisineFilter" onchange="filterRecipes()">
+      <option value="">All Cuisines</option>
+      <option value="Indian">Indian</option>
+      <option value="Tibetan">Tibetan</option>
+      <option value="Chinese">Chinese</option>
+    </select>
+    <select class="filter-btn" id="levelFilter" onchange="filterRecipes()">
+      <option value="">All Levels</option>
+      <option value="Easy">Easy</option>
+      <option value="Medium">Medium</option>
+      <option value="Hard">Hard</option>
+    </select>
+  </div>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="homePage">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-tag">Learn to Cook</div>
+      <h1>Master the Art of <span>Cooking</span></h1>
+      <p>Discover authentic recipes from around the world with step-by-step video tutorials, detailed instructions, and expert tips to help you create restaurant-quality dishes at home.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToRecipes()">Explore Recipes</button>
+        <button class="btn-secondary">Learn More</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="num">5<span>+</span></div><div class="label">Recipes</div></div>
+        <div class="stat-item"><div class="num">3<span>+</span></div><div class="label">Cuisines</div></div>
+        <div class="stat-item"><div class="num video-num" style="color:#2d7a4f">Video</div><div class="label">Tutorials</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80" alt="Cooking"/>
+      </div>
+      <div class="hero-badge">
+        <div class="badge-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+        </div>
+        <div class="badge-text">
+          <div class="btitle">Easy to Follow</div>
+          <div class="bsub">Step-by-step guides</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title-wrap">
+    <h2>Popular Recipes</h2>
+    <p>Learn from our collection of carefully curated recipes</p>
+  </div>
+
+  <div class="recipe-grid" id="recipeGrid">
+    <!-- cards injected by JS -->
+  </div>
+</div>
+
+<!-- ===== RECIPE DETAIL PAGE ===== -->
+<div class="page" id="detailPage">
+  <button class="back-btn" onclick="showPage('home')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15,18 9,12 15,6"/></svg>
+    Back to Recipes
+  </button>
+  <div id="detailContent"></div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modalTitle">Welcome Back</h2>
+    <p id="modalSub">Sign in to save your favourite recipes</p>
+    <input type="text" placeholder="Your Name" id="userName" style="display:none"/>
+    <input type="email" placeholder="Email address" id="userEmail"/>
+    <input type="password" placeholder="Password" id="userPass"/>
+    <button class="btn-primary" onclick="handleAuth()">Login</button>
+    <div class="modal-switch" id="modalSwitch">Don't have an account? <a onclick="toggleModal()">Sign Up</a></div>
+  </div>
+</div>
+
+<script>
+const recipes = [
+  {
+    id:1, title:"Butter Chicken", cuisine:"Indian", difficulty:"Medium",
+    time:"45 min", servings:4,
+    rating:4.8, reviews:124,
+    image:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=800&q=80",
+    desc:"A rich and creamy North Indian curry made with tender chicken pieces cooked in a tomato-based sauce with aromatic spices.",
+    videoTitle:"How to Make Perfect Butter Chicken",
+    ingredients:[
+      {name:"Chicken",amt:"500g"},
+      {name:"Heavy cream",amt:"1 cup"},
+      {name:"Tomato puree",amt:"2 cups"},
+      {name:"Onion",amt:"2 large, chopped"},
+      {name:"Ginger-garlic paste",amt:"2 tbsp"},
+      {name:"Garam masala",amt:"1 tsp"},
+      {name:"Kashmiri chili powder",amt:"1 tsp"},
+      {name:"Turmeric powder",amt:"½ tsp"},
+      {name:"Salt",amt:"to taste"},
+      {name:"Kasuri methi",amt:"1 tbsp"},
+      {name:"Yogurt",amt:"½ cup"},
+      {name:"Butter",amt:"3 tbsp"},
+    ],
+    steps:[
+      {text:"Marinate the chicken cubes with yogurt, ginger-garlic paste, turmeric, and salt for 30 minutes.", tip:"Marinating longer (up to 4 hours) will make the chicken more tender."},
+      {text:"Heat butter in a pan and sauté the onions until golden brown. Add ginger-garlic paste and cook for 2 minutes."},
+      {text:"Add tomato puree, Kashmiri chili powder, and garam masala. Cook on medium heat for 10 minutes until oil separates."},
+      {text:"Grill or pan-fry the marinated chicken until slightly charred. Set aside."},
+      {text:"Add the cooked chicken to the sauce. Stir in heavy cream and kasuri methi. Simmer for 10 minutes.", tip:"Don't let it boil after adding cream — keep it on low heat."},
+      {text:"Serve hot with naan or rice, garnished with a swirl of cream and fresh coriander."},
+    ],
+    userReviews:[
+      {name:"Priya S.",rating:5,date:"Mar 2025",text:"Absolutely delicious! The marinade makes all the difference. My family loved it."},
+      {name:"Rajan M.",rating:4,date:"Feb 2025",text:"Great recipe, very detailed steps. I added a bit more cream and it was perfect."},
+    ]
+  },
+  {
+    id:2, title:"Chicken Momos", cuisine:"Tibetan", difficulty:"Medium",
+    time:"60 min", servings:4,
+    rating:4.7, reviews:89,
+    image:"https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=800&q=80",
+    desc:"Delicious steamed dumplings from Tibet and Nepal, filled with seasoned chicken and vegetables. They are typically served with spicy tomato chutney.",
+    videoTitle:"How to Fold & Steam Perfect Momos",
+    ingredients:[
+      {name:"All-purpose flour",amt:"2 cups"},
+      {name:"Minced chicken",amt:"300g"},
+      {name:"Onion",amt:"1 large, minced"},
+      {name:"Ginger",amt:"1 tbsp, grated"},
+      {name:"Garlic",amt:"4 cloves, minced"},
+      {name:"Cabbage",amt:"1 cup, shredded"},
+      {name:"Soy sauce",amt:"1 tbsp"},
+      {name:"Sesame oil",amt:"1 tsp"},
+      {name:"Salt & pepper",amt:"to taste"},
+      {name:"Spring onions",amt:"2 stalks"},
+    ],
+    steps:[
+      {text:"Mix flour with water and a pinch of salt to form a smooth, firm dough. Cover and rest for 20 minutes.", tip:"The dough should be firm, not soft — this helps in rolling thin wrappers."},
+      {text:"Combine minced chicken, onion, ginger, garlic, cabbage, soy sauce, sesame oil, salt and pepper. Mix well."},
+      {text:"Divide dough into small balls. Roll each into thin round wrappers (about 3 inches diameter)."},
+      {text:"Place 1 tbsp filling in the center of each wrapper. Fold and pleat the edges to seal.", tip:"Watch the video above to learn different folding techniques!"},
+      {text:"Steam in a greased steamer for 12-15 minutes until the skin becomes translucent."},
+      {text:"Serve hot with tomato-chili dipping sauce."},
+    ],
+    userReviews:[
+      {name:"Sita T.",rating:5,date:"Mar 2025",text:"The folding technique shown in the video was so helpful. Came out perfectly!"},
+      {name:"Bikash L.",rating:4,date:"Jan 2025",text:"Authentic taste. Reminded me of momos from back home in Kathmandu."},
+    ]
+  },
+  {
+    id:3, title:"Chicken Biryani", cuisine:"Indian", difficulty:"Hard",
+    time:"90 min", servings:6,
+    rating:4.9, reviews:212,
+    image:"https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=800&q=80",
+    desc:"An aromatic and flavorful rice dish layered with spiced chicken, fragrant rice, and caramelized onions. A true celebration dish.",
+    videoTitle:"Authentic Hyderabadi Chicken Biryani",
+    ingredients:[
+      {name:"Basmati rice",amt:"3 cups"},
+      {name:"Chicken",amt:"1 kg"},
+      {name:"Yogurt",amt:"1 cup"},
+      {name:"Fried onions",amt:"2 cups"},
+      {name:"Biryani masala",amt:"3 tbsp"},
+      {name:"Saffron",amt:"a pinch"},
+      {name:"Milk",amt:"¼ cup"},
+      {name:"Ghee",amt:"4 tbsp"},
+      {name:"Mint leaves",amt:"handful"},
+      {name:"Whole spices",amt:"as needed"},
+    ],
+    steps:[
+      {text:"Marinate chicken with yogurt, biryani masala, fried onions, salt, and ginger-garlic paste for at least 1 hour.", tip:"Overnight marination gives the deepest flavor."},
+      {text:"Par-cook basmati rice with whole spices and salt until 70% done. Drain and set aside."},
+      {text:"Layer marinated chicken at the bottom of a heavy-bottomed pot. Add a layer of rice on top."},
+      {text:"Sprinkle saffron-soaked milk, fried onions, mint, and ghee over the rice."},
+      {text:"Seal the pot with foil or dough and cook on dum (low heat) for 35-40 minutes.", tip:"The seal traps steam — don't open it early or you'll lose the aroma!"},
+      {text:"Gently mix from the bottom when serving. Pair with raita and salad."},
+    ],
+    userReviews:[
+      {name:"Anjali R.",rating:5,date:"Apr 2025",text:"Best biryani recipe I've ever tried! The dum cooking makes it absolutely fragrant."},
+      {name:"Mohit K.",rating:5,date:"Mar 2025",text:"Restaurant quality at home. The layering tip was key."},
+    ]
+  },
+  {
+    id:4, title:"Palak Paneer", cuisine:"Indian", difficulty:"Easy",
+    time:"30 min", servings:4,
+    rating:4.6, reviews:97,
+    image:"https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80",
+    desc:"Soft paneer cubes cooked in a smooth, spiced spinach gravy. A beloved North Indian classic that's healthy and delicious.",
+    videoTitle:"Quick & Easy Palak Paneer",
+    ingredients:[
+      {name:"Paneer",amt:"300g"},
+      {name:"Spinach",amt:"500g"},
+      {name:"Onion",amt:"1 large"},
+      {name:"Tomato",amt:"2 medium"},
+      {name:"Cream",amt:"2 tbsp"},
+      {name:"Cumin seeds",amt:"1 tsp"},
+      {name:"Garam masala",amt:"½ tsp"},
+      {name:"Ginger",amt:"1 inch piece"},
+    ],
+    steps:[
+      {text:"Blanch spinach in boiling water for 2 minutes, then blend into a smooth puree.", tip:"Add ice water after blanching to keep the vibrant green color."},
+      {text:"Sauté onions until golden. Add tomatoes and spices; cook until oil separates."},
+      {text:"Add spinach puree and simmer for 5 minutes. Add paneer cubes."},
+      {text:"Stir in cream and adjust seasoning. Serve with roti or naan."},
+    ],
+    userReviews:[
+      {name:"Kavya N.",rating:5,date:"Mar 2025",text:"So quick and tasty! The ice water trick kept it beautifully green."},
+    ]
+  },
+  {
+    id:5, title:"Hakka Noodles", cuisine:"Chinese", difficulty:"Easy",
+    time:"20 min", servings:2,
+    rating:4.5, reviews:76,
+    image:"https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=800&q=80",
+    desc:"Indo-Chinese style stir-fried noodles with crunchy vegetables and a savory sauce. A quick weeknight favourite.",
+    videoTitle:"Restaurant-Style Hakka Noodles at Home",
+    ingredients:[
+      {name:"Hakka noodles",amt:"200g"},
+      {name:"Cabbage",amt:"1 cup, shredded"},
+      {name:"Carrot",amt:"1 medium"},
+      {name:"Bell pepper",amt:"1 medium"},
+      {name:"Soy sauce",amt:"2 tbsp"},
+      {name:"Vinegar",amt:"1 tbsp"},
+      {name:"Chili sauce",amt:"1 tbsp"},
+      {name:"Garlic",amt:"4 cloves"},
+    ],
+    steps:[
+      {text:"Boil noodles as per package instructions. Drain, rinse with cold water, and toss with a little oil."},
+      {text:"Heat oil in a wok on high heat. Stir-fry garlic, then add all vegetables.", tip:"High heat is the key to restaurant-style noodles — don't lower the flame!"},
+      {text:"Add soy sauce, vinegar, and chili sauce. Toss well."},
+      {text:"Add noodles and toss everything together for 2-3 minutes. Serve hot."},
+    ],
+    userReviews:[
+      {name:"Aman S.",rating:4,date:"Feb 2025",text:"So easy and tasty! Made it in 20 mins flat. Adding more chili sauce next time."},
+    ]
+  },
+];
+
+let currentPage = 'home';
+
+function showPage(page) {
+  document.getElementById('homePage').classList.remove('active');
+  document.getElementById('detailPage').classList.remove('active');
+  document.getElementById('searchBar').style.display = page === 'home' ? 'flex' : 'none';
+  if(page === 'home') {
+    document.getElementById('homePage').classList.add('active');
+  } else {
+    document.getElementById('detailPage').classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+
+function renderStars(rating, big=false) {
+  let s = '';
+  for(let i=1;i<=5;i++) {
+    const cls = big ? 'big-stars' : 'stars';
+    s += `<span class="star" style="color:${i<=Math.round(rating)?'#f5a623':'#ddd'};font-size:${big?18:13}px">★</span>`;
+  }
+  return s;
+}
+
+function renderCards(list) {
+  const grid = document.getElementById('recipeGrid');
+  grid.innerHTML = '';
+  if(list.length === 0) {
+    grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#aaa;padding:60px 0;font-size:16px;">No recipes found.</p>';
+    return;
+  }
+  list.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.onclick = () => openRecipe(r.id);
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img src="${r.image}" alt="${r.title}" loading="lazy"/>
+        <div class="diff-badge">${r.difficulty}</div>
+      </div>
+      <div class="card-body">
+        <div class="cuisine-tag">${r.cuisine}</div>
+        <div class="card-title">${r.title}</div>
+        <div class="card-desc">${r.desc}</div>
+        <div class="card-meta">
+          <div class="meta-info">
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+              ${r.time}
+            </div>
+            <div class="meta-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              ${r.servings} servings
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:4px">
+            ${renderStars(r.rating)}
+            <span class="rating-count">(${r.reviews})</span>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function filterRecipes() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cuisine = document.getElementById('cuisineFilter').value;
+  const level = document.getElementById('levelFilter').value;
+  const filtered = recipes.filter(r =>
+    (r.title.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q)) &&
+    (cuisine === '' || r.cuisine === cuisine) &&
+    (level === '' || r.difficulty === level)
+  );
+  renderCards(filtered);
+}
+
+function scrollToRecipes() {
+  document.querySelector('.section-title-wrap').scrollIntoView({behavior:'smooth'});
+}
+
+function openRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if(!r) return;
+  const ingHtml = r.ingredients.map(i => `
+    <div class="ingredient-item">
+      <div class="ing-dot"></div>
+      <div><span class="ing-name">${i.name}</span> <span class="ing-amt">– ${i.amt}</span></div>
+    </div>`).join('');
+  const stepsHtml = r.steps.map((s,i) => `
+    <div class="step-item">
+      <div class="step-num">${i+1}</div>
+      <div>
+        <div class="step-text">${s.text}</div>
+        ${s.tip ? `<div class="step-tip"><strong>Tip:</strong> ${s.tip}</div>` : ''}
+      </div>
+    </div>`).join('');
+  const reviewsHtml = r.userReviews.map(rv => `
+    <div class="review-card">
+      <div class="review-header">
+        <span class="reviewer-name">${rv.name}</span>
+        <span class="review-date">${rv.date}</span>
+      </div>
+      <div class="review-stars">${renderStars(rv.rating)}</div>
+      <div class="review-text">${rv.text}</div>
+    </div>`).join('');
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="recipe-hero">
+      <div class="recipe-hero-left">
+        <div class="recipe-cuisine-tag">${r.cuisine}</div>
+        <h1 class="recipe-title">${r.title}</h1>
+        <p class="recipe-desc">${r.desc}</p>
+        <div class="recipe-meta-row">
+          <div class="recipe-meta-card"><div class="rmc-label">Cook Time</div><div class="rmc-val">${r.time}</div></div>
+          <div class="recipe-meta-card"><div class="rmc-label">Difficulty</div><div class="rmc-val">${r.difficulty}</div></div>
+          <div class="recipe-meta-card"><div class="rmc-label">Servings</div><div class="rmc-val">${r.servings}</div></div>
+        </div>
+        <div class="recipe-rating-row">
+          <div class="big-stars">${renderStars(r.rating, true)}</div>
+          <span style="font-weight:700;font-size:16px">${r.rating}</span>
+          <span class="rating-text">(${r.reviews} reviews)</span>
+        </div>
+      </div>
+      <div class="recipe-hero-right">
+        <div class="recipe-img-wrap"><img src="${r.image}" alt="${r.title}"/></div>
+      </div>
+    </div>
+
+    <div class="recipe-video-section">
+      <h2>Video Tutorial</h2>
+      <div class="video-placeholder">
+        <img src="${r.image}" alt="video thumbnail"/>
+        <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="video-label">${r.videoTitle}</div>
+      </div>
+    </div>
+
+    <div class="recipe-content">
+      <div class="ingredients-section">
+        <h2>Ingredients</h2>
+        <div class="ingredient-grid">${ingHtml}</div>
+      </div>
+      <div class="instructions-section">
+        <h2>Instructions</h2>
+        ${stepsHtml}
+      </div>
+    </div>
+
+    <div class="review-section">
+      <h2>Ratings & Reviews</h2>
+      <div class="review-form">
+        <h3>Leave a Review</h3>
+        <div class="star-select" id="starSelect">
+          <span onclick="selectStar(1,${r.id})">★</span>
+          <span onclick="selectStar(2,${r.id})">★</span>
+          <span onclick="selectStar(3,${r.id})">★</span>
+          <span onclick="selectStar(4,${r.id})">★</span>
+          <span onclick="selectStar(5,${r.id})">★</span>
+        </div>
+        <input type="text" placeholder="Your name" id="reviewName"/>
+        <textarea placeholder="Share your experience with this recipe..." id="reviewText"></textarea>
+        <button class="btn-primary" style="margin-top:12px" onclick="submitReview(${r.id})">Submit Review</button>
+      </div>
+      <div id="reviewsList">${reviewsHtml}</div>
+    </div>
+  `;
+  showPage('detail');
+}
+
+let selectedStars = {};
+function selectStar(n, rid) {
+  selectedStars[rid] = n;
+  const stars = document.querySelectorAll('#starSelect span');
+  stars.forEach((s,i) => s.classList.toggle('active', i < n));
+}
+
+function submitReview(rid) {
+  const name = document.getElementById('reviewName').value.trim();
+  const text = document.getElementById('reviewText').value.trim();
+  const rating = selectedStars[rid] || 0;
+  if(!name || !text || rating === 0) {
+    alert('Please fill in your name, rating, and review.');
+    return;
+  }
+  const r = recipes.find(x => x.id === rid);
+  r.userReviews.unshift({name, rating, date:'Just now', text});
+  r.reviews++;
+  const newCard = `<div class="review-card">
+    <div class="review-header"><span class="reviewer-name">${name}</span><span class="review-date">Just now</span></div>
+    <div class="review-stars">${renderStars(rating)}</div>
+    <div class="review-text">${text}</div>
+  </div>`;
+  document.getElementById('reviewsList').insertAdjacentHTML('afterbegin', newCard);
+  document.getElementById('reviewName').value = '';
+  document.getElementById('reviewText').value = '';
+  document.querySelectorAll('#starSelect span').forEach(s => s.classList.remove('active'));
+  delete selectedStars[rid];
+}
+
+let isLogin = true;
+function openModal() { document.getElementById('modalOverlay').classList.add('open'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+function closeModalOutside(e) { if(e.target===document.getElementById('modalOverlay')) closeModal(); }
+function toggleModal() {
+  isLogin = !isLogin;
+  document.getElementById('modalTitle').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+  document.getElementById('modalSub').textContent = isLogin ? 'Sign in to save your favourite recipes' : 'Join to unlock all features';
+  document.getElementById('userName').style.display = isLogin ? 'none' : 'block';
+  document.querySelector('.modal-switch').innerHTML = isLogin
+    ? `Don't have an account? <a onclick="toggleModal()">Sign Up</a>`
+    : `Already have an account? <a onclick="toggleModal()">Login</a>`;
+}
+function handleAuth() {
+  const email = document.getElementById('userEmail').value;
+  const pass = document.getElementById('userPass').value;
+  if(!email || !pass) { alert('Please fill in all fields.'); return; }
+  alert(isLogin ? `Welcome back, ${email}!` : `Account created for ${email}!`);
+  closeModal();
+}
+
+// Init
+renderCards(recipes);
+</script>
+</body>
+</html>
